@@ -13,7 +13,9 @@ import {
   TextLink,
   Tweet,
 } from "@/components/blocks";
+import { CopyHeadingLink } from "@/components/blocks/copy-heading-link";
 import { remarkHeadings, type MusingHeading } from "@/lib/musing-headings";
+import { cn } from "@/lib/utils";
 import { compileMDX, type MDXRemoteProps } from "next-mdx-remote/rsc";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
@@ -46,9 +48,16 @@ function musingHeading(
 ) {
   return function MdxHeading({ id, children }: ComponentPropsWithoutRef<"h2">) {
     return (
-      <Heading id={id} className={spacing}>
-        {children}
-      </Heading>
+      <div
+        className={cn(
+          "group/heading relative",
+          spacing,
+          id && "max-sm:pr-9 sm:-ml-8 sm:pl-8",
+        )}
+      >
+        <Heading id={id}>{children}</Heading>
+        {id && <CopyHeadingLink headingId={id} />}
+      </div>
     );
   };
 }

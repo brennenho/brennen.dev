@@ -71,3 +71,32 @@ describe("MDX table of contents", () => {
     expect(html).toContain('id="intro-3"');
   });
 });
+
+describe("MDX heading links", () => {
+  it("provides a copy button for every heading level without a table of contents", async () => {
+    const html = await renderMdx(`
+# First
+## A **bold** idea
+### First
+#### Four
+##### Five
+###### Six
+
+~~~md
+## Example
+~~~
+`);
+    expect(html.match(/aria-label="Copy link to heading"/g)).toHaveLength(6);
+    for (const id of [
+      "first",
+      "a-bold-idea",
+      "first-2",
+      "four",
+      "five",
+      "six",
+    ]) {
+      expect(html).toContain(`id="${id}"`);
+      expect(html).toContain(`aria-describedby="${id}"`);
+    }
+  });
+});
