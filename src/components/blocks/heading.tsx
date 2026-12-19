@@ -18,17 +18,18 @@ export function PageTitle({
   );
 }
 
-export function SectionTitle({
-  children,
-  className,
-}: {
+type HeadingProps = {
   children: ReactNode;
   className?: string;
-}) {
+  id?: string;
+};
+
+export function SectionTitle({ children, className, id }: HeadingProps) {
   return (
     <h2
+      id={id}
       className={cn(
-        "text-[24px] leading-tight font-bold text-foreground sm:text-[26px]",
+        "text-foreground text-[24px] leading-tight font-bold sm:text-[26px]",
         className,
       )}
     >
@@ -37,17 +38,12 @@ export function SectionTitle({
   );
 }
 
-export function SubsectionTitle({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function SubsectionTitle({ children, className, id }: HeadingProps) {
   return (
     <h3
+      id={id}
       className={cn(
-        "text-[20px] leading-tight font-bold text-foreground",
+        "text-foreground text-[20px] leading-tight font-bold",
         className,
       )}
     >

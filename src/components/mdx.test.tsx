@@ -1,0 +1,73 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { MdxContent } from "./mdx";
+
+async function renderMdx(source: string) {
+  return renderToStaticMarkup(await MdxContent({ source }));
+}
+
+describe("MDX table of contents", () => {
+  it("links to the whole document and nests subsections under their parents", async () => {
+    const html = await renderMdx(`
+## First
+
+<TableOfContents />
+
+### A **bold** idea
+
+#### Going deeper
+
+## Last
+`);
+    const nav = /<nav.*?<\/nav>/s.exec(html)?.[0];
+    expect(nav).toContain('aria-label="Table of contents"');
+    expect(nav).toContain("First</a><ol>");
+    expect(nav).toContain("A bold idea</a><ol>");
+    expect(nav).toContain("Going deeper</a></li></ol></li></ol></li><li>");
+    for (const id of ["first", "a-bold-idea", "going-deeper", "last"]) {
+      expect(nav).toContain(`href="#${id}"`);
+      expect(html).toContain(`id="${id}"`);
+    }
+  });
+
+  it("handles repeated, non-Latin, and symbol-only headings without indexing code", async () => {
+    const html = await renderMdx(`
+<TableOfContents />
+
+# Café 東京
+## Café 東京
+## Café 東京 2
+### 🌻
+
+~~~md
+## Example
+~~~
+`);
+    expect(html.match(/href="#[^"]+"/g)).toEqual([
+      'href="#café-東京"',
+      'href="#café-東京-2"',
+      'href="#café-東京-2-2"',
+      'href="#section"',
+    ]);
+  });
+
+  it("omits the list when there are no headings or the block is absent", async () => {
+    expect(await renderMdx("<TableOfContents />\n\nHello")).not.toContain(
+      "<nav",
+    );
+    expect(await renderMdx("## Hello")).not.toContain("<nav");
+  });
+
+  it("keeps manually authored anchors unique", async () => {
+    const html = await renderMdx(`
+<TableOfContents />
+
+## <span id="intro">Intro</span>
+
+<div id="intro-2" />
+`);
+    expect(html.match(/id="intro"/g)).toHaveLength(1);
+    expect(html).toContain('href="#intro-3"');
+    expect(html).toContain('id="intro-3"');
+  });
+});

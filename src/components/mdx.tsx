@@ -9,12 +9,12 @@ import {
   SectionTitle,
   Spacer,
   SubsectionTitle,
+  TableOfContents,
   TextLink,
   Tweet,
 } from "@/components/blocks";
-import { cn } from "@/lib/utils";
-import type { MDXRemoteProps } from "next-mdx-remote/rsc";
-import { MDXRemote } from "next-mdx-remote/rsc";
+import { remarkHeadings, type MusingHeading } from "@/lib/musing-headings";
+import { compileMDX, type MDXRemoteProps } from "next-mdx-remote/rsc";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 const blockGapClassName = "gap-[12px] sm:gap-[14px]";
@@ -40,21 +40,31 @@ function MdxAnchor({ children, href }: ComponentPropsWithoutRef<"a">) {
   return <TextLink href={href}>{children}</TextLink>;
 }
 
+function musingHeading(
+  Heading: typeof SectionTitle | "h4" | "h5" | "h6",
+  spacing?: string,
+) {
+  return function MdxHeading({ id, children }: ComponentPropsWithoutRef<"h2">) {
+    return (
+      <Heading id={id} className={spacing}>
+        {children}
+      </Heading>
+    );
+  };
+}
+
 const components = {
   a: MdxAnchor,
   blockquote({ children }: ComponentPropsWithoutRef<"blockquote">) {
     return <MdxCallout>{children}</MdxCallout>;
   },
   code: InlineCode,
-  h1({ children }: ComponentPropsWithoutRef<"h1">) {
-    return <SectionTitle>{children}</SectionTitle>;
-  },
-  h2({ children }: ComponentPropsWithoutRef<"h2">) {
-    return <SectionTitle className="pt-7">{children}</SectionTitle>;
-  },
-  h3({ children }: ComponentPropsWithoutRef<"h3">) {
-    return <SubsectionTitle className="pt-4">{children}</SubsectionTitle>;
-  },
+  h1: musingHeading(SectionTitle),
+  h2: musingHeading(SectionTitle, "mt-7"),
+  h3: musingHeading(SubsectionTitle, "mt-4"),
+  h4: musingHeading("h4"),
+  h5: musingHeading("h5"),
+  h6: musingHeading("h6"),
   hr() {
     return <Divider />;
   },
@@ -87,14 +97,25 @@ const components = {
   Tweet,
 } satisfies MDXRemoteProps["components"];
 
-export function MdxContent({ source }: { source: string }) {
+export async function MdxContent({ source }: { source: string }) {
+  const headings: MusingHeading[] = [];
+  const { content } = await compileMDX({
+    source,
+    components: {
+      ...components,
+      TableOfContents: () => <TableOfContents headings={headings} />,
+    },
+    options: {
+      blockJS: false,
+      mdxOptions: { remarkPlugins: [[remarkHeadings, headings]] },
+    },
+  });
+
   return (
-    <div className={cn("flex flex-col", blockGapClassName)}>
-      <MDXRemote
-        source={source}
-        components={components}
-        options={{ blockJS: false }}
-      />
+    <div
+      className={`flex flex-col ${blockGapClassName} [&_:is(h1,h2,h3,h4,h5,h6)]:scroll-mt-16`}
+    >
+      {content}
     </div>
   );
 }
