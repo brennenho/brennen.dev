@@ -16,4 +16,5 @@ export {
   type TableProps,
   type TableRowLink,
 } from "./table";
+export { TableOfContents } from "./table-of-contents";
 export { Tweet } from "./tweet";
