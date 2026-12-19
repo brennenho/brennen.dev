@@ -10,5 +10,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // Let Vite process the CSS modules imported by the tweet components.
+    server: { deps: { inline: ["react-tweet"] } },
   },
 });

@@ -1,5 +1,7 @@
+import { localTweets } from "@/content/tweets";
 import { cn } from "@/lib/utils";
-import { Tweet as EmbeddedTweet } from "react-tweet";
+import Image from "next/image";
+import { EmbeddedTweet, Tweet as LiveTweet } from "react-tweet";
 
 type TweetProps = {
   className?: string;
@@ -18,10 +20,31 @@ export function Tweet({ className, id, url }: TweetProps) {
 
   if (!tweetId) return null;
 
+  const local = localTweets.get(tweetId);
+
   return (
     <figure className={cn("my-3 flex justify-center", className)}>
       <div className="w-full max-w-[440px]">
-        <EmbeddedTweet id={tweetId} />
+        {local ? (
+          <EmbeddedTweet
+            tweet={local.tweet}
+            components={{
+              // react-tweet rewrites photo URLs for X's CDN. Keep the local path intact.
+              MediaImg: ({ alt, className, draggable }) => (
+                <Image
+                  src={local.image}
+                  alt={alt}
+                  className={className}
+                  draggable={draggable}
+                  fill
+                  sizes="(max-width: 480px) 100vw, 406px"
+                />
+              ),
+            }}
+          />
+        ) : (
+          <LiveTweet id={tweetId} />
+        )}
       </div>
     </figure>
   );
