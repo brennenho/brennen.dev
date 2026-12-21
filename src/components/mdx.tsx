@@ -12,7 +12,7 @@ import {
 } from "@/components/blocks";
 import { CopyHeadingLink } from "@/components/blocks/copy-heading-link";
 import { MusingBody } from "@/components/musing-font";
-import { remarkHeadings, type MusingHeading } from "@/lib/musing-headings";
+import { remarkHeadings, type MusingOutline } from "@/lib/musing-headings";
 import { cn } from "@/lib/utils";
 import { compileMDX, type MDXRemoteProps } from "next-mdx-remote/rsc";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
@@ -124,21 +124,29 @@ const components = {
   Discussion,
   Spacer,
   Tweet,
+  // A single responsive outline is rendered outside the article flow.
+  TableOfContents: () => null,
 } satisfies MDXRemoteProps["components"];
 
 export async function MdxContent({ source }: { source: string }) {
-  const headings: MusingHeading[] = [];
+  const outline: MusingOutline = { headings: [], hasTableOfContents: false };
   const { content } = await compileMDX({
     source,
-    components: {
-      ...components,
-      TableOfContents: () => <TableOfContents headings={headings} />,
-    },
+    components,
     options: {
       blockJS: false,
-      mdxOptions: { remarkPlugins: [[remarkHeadings, headings]] },
+      mdxOptions: { remarkPlugins: [[remarkHeadings, outline]] },
     },
   });
 
-  return <MusingBody>{content}</MusingBody>;
+  const { headings, hasTableOfContents } = outline;
+  const showContents =
+    hasTableOfContents || headings.length > 1 || !!headings[0]?.children.length;
+
+  return (
+    <>
+      {showContents && <TableOfContents headings={headings} />}
+      <MusingBody>{content}</MusingBody>
+    </>
+  );
 }

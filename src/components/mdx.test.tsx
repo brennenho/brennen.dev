@@ -51,11 +51,24 @@ describe("MDX table of contents", () => {
     ]);
   });
 
-  it("omits the list when there are no headings or the block is absent", async () => {
+  it("automatically indexes multiple sections, including nested sections", async () => {
+    for (const source of ["# First\n\n# Second", "# First\n\n## Second"]) {
+      const html = await renderMdx(source);
+      expect(html.match(/<nav /g)).toHaveLength(1);
+      expect(html).toContain('href="#first"');
+      expect(html).toContain('href="#second"');
+      expect(html).toContain('aria-current="location"');
+    }
+  });
+
+  it("skips empty outlines and allows a single section to opt in", async () => {
     expect(await renderMdx("<TableOfContents />\n\nHello")).not.toContain(
       "<nav",
     );
     expect(await renderMdx("## Hello")).not.toContain("<nav");
+    expect(await renderMdx("<TableOfContents />\n\n## Hello")).toContain(
+      'href="#hello"',
+    );
   });
 
   it("keeps manually authored anchors unique", async () => {
