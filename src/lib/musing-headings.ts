@@ -24,7 +24,12 @@ function headingId(title: string, used: Set<string>) {
   return id;
 }
 
-export function remarkHeadings(headings: MusingHeading[]) {
+export type MusingOutline = {
+  headings: MusingHeading[];
+  hasTableOfContents: boolean;
+};
+
+export function remarkHeadings(outline: MusingOutline) {
   return (tree: Root) => {
     const used = new Set<string>();
     const parents: MusingHeading[] = [];
@@ -32,6 +37,7 @@ export function remarkHeadings(headings: MusingHeading[]) {
     // Reserve hand-written anchors even when they appear later in the article.
     visit(tree, (node) => {
       if (!("attributes" in node)) return;
+      if (node.name === "TableOfContents") outline.hasTableOfContents = true;
       for (const attr of node.attributes) {
         if (
           attr.type === "mdxJsxAttribute" &&
@@ -54,7 +60,7 @@ export function remarkHeadings(headings: MusingHeading[]) {
       // Nest under the nearest preceding heading of a shallower depth.
       while ((parents.at(-1)?.depth ?? 0) >= node.depth) parents.pop();
       const entry = { id, title, depth: node.depth, children: [] };
-      const siblings = parents.at(-1)?.children ?? headings;
+      const siblings = parents.at(-1)?.children ?? outline.headings;
       siblings.push(entry);
       parents.push(entry);
     });
