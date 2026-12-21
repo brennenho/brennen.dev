@@ -11,11 +11,11 @@ import {
   Tweet,
 } from "@/components/blocks";
 import { CopyHeadingLink } from "@/components/blocks/copy-heading-link";
+import { MusingBody } from "@/components/musing-font";
 import { remarkHeadings, type MusingHeading } from "@/lib/musing-headings";
 import { cn } from "@/lib/utils";
 import { compileMDX, type MDXRemoteProps } from "next-mdx-remote/rsc";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import styles from "./mdx.module.css";
 
 const listClassName =
   "space-y-1.5 pl-5 text-[1em] leading-relaxed font-normal text-inherit marker:text-foreground/65 [&_li>p+p]:mt-2 [&_li>:is(ul,ol)]:mt-1.5";
@@ -140,7 +140,5 @@ export async function MdxContent({ source }: { source: string }) {
     },
   });
 
-  return (
-    <div className={cn(styles.prose, "text-base sm:text-lg")}>{content}</div>
-  );
+  return <MusingBody>{content}</MusingBody>;
 }

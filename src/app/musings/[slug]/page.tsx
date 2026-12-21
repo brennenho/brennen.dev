@@ -1,5 +1,6 @@
 import { PageContent, PageIcon, PageTitle } from "@/components/blocks";
 import { MdxContent } from "@/components/mdx";
+import { MusingFontMenu } from "@/components/musing-font";
 import { WorkspaceShell } from "@/components/workspace";
 import { getPageEditedMetadata } from "@/lib/git";
 import { isLocalPageId } from "@/lib/local-page-id";
@@ -91,15 +92,18 @@ export default async function MusingPage({
       <PageContent className="max-w-[46rem]">
         <PageIcon>{post.emoji}</PageIcon>
         <PageTitle>{post.title}</PageTitle>
-        <p className="text-foreground/70 mb-3 text-sm text-pretty">
-          {formatMusingDate(post.date)} • {post.readTime}
-          {views !== null && views > 0 && (
-            <>
-              {" "}
-              • {formatViewCount(views)} {views === 1 ? "view" : "views"}
-            </>
-          )}
-        </p>
+        <div className="text-foreground/70 mb-3 flex items-center justify-between gap-2 text-sm">
+          <p className="text-pretty">
+            {formatMusingDate(post.date)} • {post.readTime}
+            {views !== null && views > 0 && (
+              <>
+                {" "}
+                • {formatViewCount(views)} {views === 1 ? "view" : "views"}
+              </>
+            )}
+          </p>
+          <MusingFontMenu />
+        </div>
         <MdxContent source={post.content} />
       </PageContent>
     </WorkspaceShell>
