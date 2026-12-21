@@ -73,7 +73,7 @@ describe("MDX table of contents", () => {
 });
 
 describe("MDX heading links", () => {
-  it("provides a copy button for every heading level without a table of contents", async () => {
+  it("reserves h1 for the page title and provides a copy button for every level", async () => {
     const html = await renderMdx(`
 # First
 ## A **bold** idea
@@ -87,6 +87,10 @@ describe("MDX heading links", () => {
 ~~~
 `);
     expect(html.match(/aria-label="Copy link to heading"/g)).toHaveLength(6);
+    expect(html).not.toContain("<h1 ");
+    expect(html).toContain('<h2 id="first"');
+    expect(html).toContain('<h3 id="a-bold-idea"');
+    expect(html).toContain('<h4 id="first-2"');
     for (const id of [
       "first",
       "a-bold-idea",
@@ -99,4 +103,18 @@ describe("MDX heading links", () => {
       expect(html).toContain(`aria-describedby="${id}"`);
     }
   });
+});
+
+it("renders a Markdown quote separately from an explicit callout", async () => {
+  const html = await renderMdx(`
+> A quote with **emphasis**
+
+<Callout icon="💡" color="blue">A tip</Callout>
+`);
+  expect(html).toMatch(
+    /<blockquote[^>]*>.*A quote with <strong.*emphasis.*<\/blockquote>/s,
+  );
+  expect(html.match(/block-callout/g)).toHaveLength(1);
+  expect(html).toContain("💡");
+  expect(html).not.toContain("💭");
 });

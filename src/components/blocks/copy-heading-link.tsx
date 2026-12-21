@@ -40,7 +40,7 @@ export function CopyHeadingLink({ headingId }: { headingId: string }) {
       onClick={copyLink}
       className={cn(
         // Align to the first line, even when the heading wraps.
-        "absolute top-3 -right-2 -translate-y-1/2 group-has-[>h2]/heading:top-4 sm:right-auto sm:left-0 sm:size-6",
+        "absolute top-[0.65em] -right-2 -translate-y-1/2 text-[1em] sm:right-auto sm:left-0 sm:size-6",
         "text-muted-foreground cursor-pointer transition-colors motion-reduce:transition-none",
         !copied &&
           "group-hover/heading:opacity-100 focus-visible:opacity-100 sm:[@media(hover:hover)]:opacity-0",

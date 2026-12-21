@@ -88,10 +88,10 @@ export default async function MusingPage({
       pageIcon={post.emoji}
       pageTitle={post.title}
     >
-      <PageContent>
+      <PageContent className="max-w-[46rem]">
         <PageIcon>{post.emoji}</PageIcon>
         <PageTitle>{post.title}</PageTitle>
-        <p className="text-muted-foreground mt-[-10px] text-[14px] leading-[1.4] font-medium">
+        <p className="text-foreground/70 mb-3 text-sm text-pretty">
           {formatMusingDate(post.date)} • {post.readTime}
           {views !== null && views > 0 && (
             <>
