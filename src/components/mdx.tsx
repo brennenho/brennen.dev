@@ -5,21 +5,21 @@ import {
   Divider,
   InlineCode,
   List,
-  Paragraph,
-  SectionTitle,
   Spacer,
-  SubsectionTitle,
   TableOfContents,
   TextLink,
   Tweet,
 } from "@/components/blocks";
 import { CopyHeadingLink } from "@/components/blocks/copy-heading-link";
+import { MusingBody } from "@/components/musing-font";
 import { remarkHeadings, type MusingHeading } from "@/lib/musing-headings";
 import { cn } from "@/lib/utils";
 import { compileMDX, type MDXRemoteProps } from "next-mdx-remote/rsc";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-const blockGapClassName = "gap-[12px] sm:gap-[14px]";
+const listClassName =
+  "space-y-1.5 pl-5 text-[1em] leading-relaxed font-normal text-inherit marker:text-foreground/65 [&_li>p+p]:mt-2 [&_li>:is(ul,ol)]:mt-1.5";
+
 function MdxCallout({
   children,
   color = "gray",
@@ -30,7 +30,12 @@ function MdxCallout({
   icon?: ReactNode;
 }) {
   return (
-    <Callout color={color} icon={icon}>
+    <Callout
+      color={color}
+      icon={icon}
+      className="gap-2 px-3 font-normal text-inherit sm:gap-3 sm:px-4 sm:leading-relaxed"
+      contentClassName="space-y-1"
+    >
       {children}
     </Callout>
   );
@@ -39,23 +44,32 @@ function MdxCallout({
 function MdxAnchor({ children, href }: ComponentPropsWithoutRef<"a">) {
   if (!href) return <span>{children}</span>;
 
-  return <TextLink href={href}>{children}</TextLink>;
+  return (
+    <TextLink
+      href={href}
+      className="decoration-foreground/35 underline-offset-[3px]"
+    >
+      {children}
+    </TextLink>
+  );
 }
 
 function musingHeading(
-  Heading: typeof SectionTitle | "h4" | "h5" | "h6",
-  spacing?: string,
+  Heading: "h2" | "h3" | "h4" | "h5" | "h6",
+  style: string,
 ) {
   return function MdxHeading({ id, children }: ComponentPropsWithoutRef<"h2">) {
     return (
       <div
         className={cn(
-          "group/heading relative",
-          spacing,
+          "group/heading text-foreground relative -mb-1.5 font-semibold text-balance first:mt-0 [hr+&]:mt-0",
+          style,
           id && "max-sm:pr-9 sm:-ml-8 sm:pl-8",
         )}
       >
-        <Heading id={id}>{children}</Heading>
+        <Heading id={id} className="scroll-mt-16 leading-[1.3]">
+          {children}
+        </Heading>
         {id && <CopyHeadingLink headingId={id} />}
       </div>
     );
@@ -65,15 +79,20 @@ function musingHeading(
 const components = {
   a: MdxAnchor,
   blockquote({ children }: ComponentPropsWithoutRef<"blockquote">) {
-    return <MdxCallout>{children}</MdxCallout>;
+    return (
+      <blockquote className="border-foreground/75 my-1 space-y-3 border-l-[3px] pl-4 sm:pl-5">
+        {children}
+      </blockquote>
+    );
   },
   code: InlineCode,
-  h1: musingHeading(SectionTitle),
-  h2: musingHeading(SectionTitle, "mt-7"),
-  h3: musingHeading(SubsectionTitle, "mt-4"),
-  h4: musingHeading("h4"),
-  h5: musingHeading("h5"),
-  h6: musingHeading("h6"),
+  // The page title is the article's only h1.
+  h1: musingHeading("h2", "mt-6 text-[26px] font-bold sm:text-[28px]"),
+  h2: musingHeading("h3", "mt-4 text-[22px] sm:text-2xl"),
+  h3: musingHeading("h4", "mt-3 text-xl"),
+  h4: musingHeading("h5", "mt-2 text-lg"),
+  h5: musingHeading("h6", "mt-2 text-base"),
+  h6: musingHeading("h6", "mt-2 text-sm"),
   hr() {
     return <Divider />;
   },
@@ -81,10 +100,11 @@ const components = {
     return <li className="pl-1">{children}</li>;
   },
   ol({ children }: ComponentPropsWithoutRef<"ol">) {
-    return <List ordered>{children}</List>;
-  },
-  p({ children }: ComponentPropsWithoutRef<"p">) {
-    return <Paragraph>{children}</Paragraph>;
+    return (
+      <List ordered className={listClassName}>
+        {children}
+      </List>
+    );
   },
   pre({ children }: ComponentPropsWithoutRef<"pre">) {
     return (
@@ -97,7 +117,7 @@ const components = {
     return <strong className="text-foreground font-bold">{children}</strong>;
   },
   ul({ children }: ComponentPropsWithoutRef<"ul">) {
-    return <List>{children}</List>;
+    return <List className={listClassName}>{children}</List>;
   },
   Callout: MdxCallout,
   Comment,
@@ -120,11 +140,5 @@ export async function MdxContent({ source }: { source: string }) {
     },
   });
 
-  return (
-    <div
-      className={`flex flex-col ${blockGapClassName} [&_:is(h1,h2,h3,h4,h5,h6)]:scroll-mt-16`}
-    >
-      {content}
-    </div>
-  );
+  return <MusingBody>{content}</MusingBody>;
 }
